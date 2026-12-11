@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+
 - [1. Introduction](#1-introduction)
 - [2. Scope](#2-scope)
   - [2.1 IBM Standard Documentation References](#21-ibm-standard-documentation-references)
