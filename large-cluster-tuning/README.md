@@ -128,7 +128,13 @@ PROXYD_POLICIES="QUERY[max=50 nominal=15 throttle=100]"
                           # throttle=request_throttle_time in ms
 ```
 
-Use `badmin mbdrestart` to make the change take effect.
+To activate the changes, run the following commands in order:
+```bash
+lsadmin limrestart hostA hostB hostC
+badmin mbdrestart
+badmin lsfproxyd enable query
+badmin lsfproxyd status
+```
 
 For more details, see "Offloading the mbatchd daemon using the LSF rate limiter" and "PROXYD_POLICIES" in IBM Spectrum LSF documentation.
 
