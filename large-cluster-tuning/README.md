@@ -109,7 +109,34 @@ Swap:           46          0         46
 
 ![Memory Usage Scatter Graph](images/scatter-graph.png)
 
-To maintain mbatchd stability in high-demand environments, the deployment of the lsfproxyd daemon (rate limiter) is strongly recommended.  This LSF rate limiter daemon acts as a critical gatekeeper by offloading excessive query loads from the mbatchd management daemon, providing essential command buffering and rate-limiting capabilities . The implementation enforces fairness under heavy workloads.  Deployment of the lsfproxyd daemon (rate limiter) is strongly recommended to maintain mbatchd stability, even though it is not enabled by default in 10.1FP15.
+To maintain mbatchd stability in high-demand environments, the deployment of the lsfproxyd daemon (rate limiter) is strongly recommended.  This LSF rate limiter daemon acts as a gatekeeper offloading excessive query loads from the mbatchd management daemon, providing essential command buffering and rate-limiting capabilities. The implementation enforces fairness under heavy workloads.
+
+Configure `lsf.conf`:
+```bash
+LSF_PROXYD_HOSTS="hostA hostB hostC"
+LSF_PROXYD_PORT="7001 7002"
+LSB_QUERY_ENH=Y
+LSF_PROXYD_NOTOKEN_NTRIES=3
+```
+
+Configure `lsb.params`:
+```bash
+MAX_CONCURRENT_QUERY=50   # cap simultaneous queries handled by mbatchd
+NEWJOB_REFRESH=Y          # enable parent mbatchd to push update info to child
+PROXYD_POLICIES="QUERY[max=50 nominal=15 throttle=100]"
+                          # max=maximum_request_tokens
+                          # throttle=request_throttle_time in ms
+```
+
+To activate the changes, run the following commands in order:
+```bash
+lsadmin limrestart hostA hostB hostC
+badmin mbdrestart
+badmin lsfproxyd enable query
+badmin lsfproxyd status
+```
+
+For more details, see "Offloading the mbatchd daemon using the LSF rate limiter" and "PROXYD_POLICIES" in IBM Spectrum LSF documentation.
 
 #### 3.1.3 LSF Master (Storage)
 
